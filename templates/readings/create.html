@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Lectura - Sistema de Monitoreo Ambiental{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Registrar Nueva Lectura</h4>
+            </div>
+            <div class="card-body">
+                {% if sensors %}
+                <form method="POST" action="{{ url_for('create_reading') }}">
+                    <div class="mb-3">
+                        <label for="sensor_id" class="form-label">Sensor *</label>
+                        <select class="form-select" id="sensor_id" name="sensor_id" required>
+                            <option value="">Seleccionar sensor...</option>
+                            {% for sensor in sensors %}
+                                {% if sensor.activo %}
+                                    <option value="{{ sensor._id }}">{{ sensor.nombre }} - {{ sensor.ubicacion }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="temperatura" class="form-label">Temperatura (°C) *</label>
+                            <input type="number" step="0.1" class="form-control" id="temperatura" 
+                                   name="temperatura" value="22" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="humedad" class="form-label">Humedad (%) *</label>
+                            <input type="number" step="0.1" class="form-control" id="humedad" 
+                                   name="humedad" value="50" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="presion" class="form-label">Presión Atmosférica (hPa) *</label>
+                            <input type="number" step="0.1" class="form-control" id="presion" 
+                                   name="presion" value="1013.25" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="calidad_aire" class="form-label">Calidad del Aire *</label>
+                            <select class="form-select" id="calidad_aire" name="calidad_aire" required>
+                                <option value="Buena" selected>Buena</option>
+                                <option value="Moderada">Moderada</option>
+                                <option value="Dañina para grupos sensibles">Dañina para grupos sensibles</option>
+                                <option value="Dañina">Dañina</option>
+                                <option value="Muy dañina">Muy dañina</option>
+                                <option value="Peligrosa">Peligrosa</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="co2" class="form-label">CO₂ (ppm)</label>
+                            <input type="number" step="1" class="form-control" id="co2" 
+                                   name="co2" value="400">
+                            <small class="text-muted">Nivel de dióxido de carbono</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="particulas_pm25" class="form-label">Partículas PM2.5 (µg/m³)</label>
+                            <input type="number" step="0.1" class="form-control" id="particulas_pm25" 
+                                   name="particulas_pm25" value="10">
+                            <small class="text-muted">Partículas en suspensión</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"></textarea>
+                        <small class="text-muted">Notas adicionales sobre la lectura</small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('list_readings') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Guardar Lectura
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>No hay sensores activos registrados.</strong>
+                    <p class="mb-0">Debes crear al menos un sensor antes de registrar lecturas.</p>
+                    <a href="{{ url_for('create_sensor') }}" class="btn btn-sm btn-primary mt-2">
+                        <i class="bi bi-plus-circle"></i> Crear Sensor
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

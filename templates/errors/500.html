@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Error del Servidor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <div class="card shadow-lg">
+            <div class="card-body py-5">
+                <i class="bi bi-x-octagon display-1 text-danger"></i>
+                <h1 class="display-4 mt-4">500</h1>
+                <h2 class="mb-4">Error del Servidor</h2>
+                <p class="lead text-muted">
+                    Ha ocurrido un error interno. Nuestro equipo ha sido notificado.
+                </p>
+                <p class="text-muted">
+                    Por favor, intenta de nuevo más tarde.
+                </p>
+                <hr>
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-house"></i> Volver al Inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

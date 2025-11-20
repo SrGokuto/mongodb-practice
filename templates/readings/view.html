@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Lectura - Sistema de Monitoreo Ambiental{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-graph-up"></i> Detalle de Lectura</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('list_readings') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-thermometer-half"></i> Datos Ambientales</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th><i class="bi bi-thermometer-half"></i> Temperatura:</th>
+                        <td>
+                            <span class="badge {{ 'bg-danger' if reading.temperatura > 30 else 'bg-success' if reading.temperatura > 20 else 'bg-primary' }} fs-6">
+                                {{ reading.temperatura }} °C
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-droplet"></i> Humedad:</th>
+                        <td><strong>{{ reading.humedad }} %</strong></td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-speedometer2"></i> Presión:</th>
+                        <td><strong>{{ reading.presion }} hPa</strong></td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-wind"></i> Calidad del Aire:</th>
+                        <td>
+                            <span class="badge {{ 'bg-success' if reading.calidad_aire == 'Buena' else 'bg-warning' if reading.calidad_aire == 'Moderada' else 'bg-danger' }} fs-6">
+                                {{ reading.calidad_aire }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-cloud"></i> CO₂:</th>
+                        <td><strong>{{ reading.co2 }} ppm</strong></td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-asterisk"></i> PM2.5:</th>
+                        <td><strong>{{ reading.particulas_pm25 }} µg/m³</strong></td>
+                    </tr>
+                </table>
+                
+                {% if reading.observaciones %}
+                <hr>
+                <p class="mb-0">
+                    <strong><i class="bi bi-file-text"></i> Observaciones:</strong><br>
+                    {{ reading.observaciones }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-cpu"></i> Información del Sensor</h5>
+            </div>
+            <div class="card-body">
+                {% if sensor %}
+                <table class="table table-borderless">
+                    <tr>
+                        <th><i class="bi bi-tag"></i> Nombre:</th>
+                        <td><strong>{{ sensor.nombre }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-gear"></i> Tipo:</th>
+                        <td><span class="badge bg-info">{{ sensor.tipo }}</span></td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-geo-alt"></i> Ubicación:</th>
+                        <td>{{ sensor.ubicacion }}</td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-power"></i> Estado:</th>
+                        <td>
+                            {% if sensor.activo %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactivo</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+                <div class="d-grid">
+                    <a href="{{ url_for('view_sensor', sensor_id=sensor._id) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-eye"></i> Ver Detalles del Sensor
+                    </a>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    Sensor no encontrado
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Metadatos</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong><i class="bi bi-calendar"></i> Fecha de Registro:</strong><br>
+                    {{ reading.fecha_registro.strftime('%d de %B de %Y') if reading.fecha_registro else 'N/A' }}
+                </p>
+                <p class="mb-0">
+                    <strong><i class="bi bi-clock"></i> Hora de Registro:</strong><br>
+                    {{ reading.fecha_registro.strftime('%H:%M:%S') if reading.fecha_registro else 'N/A' }}
+                </p>
+            </div>
+            <div class="card-footer">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('update_reading', reading_id=reading._id) }}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil"></i> Editar Lectura
+                    </a>
+                    <form method="POST" action="{{ url_for('delete_reading', reading_id=reading._id) }}" 
+                          onsubmit="return confirm('¿Eliminar esta lectura?');">
+                        <button type="submit" class="btn btn-danger btn-sm w-100">
+                            <i class="bi bi-trash"></i> Eliminar Lectura
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

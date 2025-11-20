@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Sensores - Sistema de Monitoreo Ambiental{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-cpu"></i> Sensores Registrados</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('create_sensor') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nuevo Sensor
+        </a>
+    </div>
+</div>
+
+{% if sensors %}
+<div class="row">
+    {% for sensor in sensors %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header {{ 'bg-success' if sensor.activo else 'bg-secondary' }} text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-cpu"></i> {{ sensor.nombre }}
+                    {% if sensor.activo %}
+                        <span class="badge bg-light text-success float-end">Activo</span>
+                    {% else %}
+                        <span class="badge bg-light text-secondary float-end">Inactivo</span>
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong><i class="bi bi-tag"></i> Tipo:</strong> 
+                    <span class="badge bg-info">{{ sensor.tipo }}</span>
+                </p>
+                <p class="mb-2">
+                    <strong><i class="bi bi-geo-alt"></i> Ubicación:</strong><br>
+                    {{ sensor.ubicacion }}
+                </p>
+                {% if sensor.descripcion %}
+                <p class="mb-2 text-muted">
+                    <small>{{ sensor.descripcion }}</small>
+                </p>
+                {% endif %}
+                <p class="mb-2 text-muted">
+                    <small>
+                        <i class="bi bi-clock"></i> 
+                        Creado: {{ sensor.fecha_creacion.strftime('%d/%m/%Y %H:%M') if sensor.fecha_creacion else 'N/A' }}
+                    </small>
+                </p>
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('view_sensor', sensor_id=sensor._id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> Ver Detalles
+                    </a>
+                    <div class="btn-group">
+                        <a href="{{ url_for('update_sensor', sensor_id=sensor._id) }}" class="btn btn-sm btn-warning">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                        <form method="POST" action="{{ url_for('delete_sensor', sensor_id=sensor._id) }}" 
+                              onsubmit="return confirm('¿Estás seguro de eliminar este sensor y todas sus lecturas?');" 
+                              class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i> Eliminar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="bi bi-info-circle display-4"></i>
+    <h4 class="mt-3">No hay sensores registrados</h4>
+    <p>Comienza creando tu primer sensor para el sistema de monitoreo.</p>
+    <a href="{{ url_for('create_sensor') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Crear Primer Sensor
+    </a>
+</div>
+{% endif %}
+{% endblock %}

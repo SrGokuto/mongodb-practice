@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Lecturas - Sistema de Monitoreo Ambiental{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-graph-up"></i> Lecturas Ambientales</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('create_reading') }}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Nueva Lectura
+        </a>
+    </div>
+</div>
+
+{% if readings %}
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-table"></i> Últimas {{ readings|length }} Lecturas</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha/Hora</th>
+                        <th>Sensor</th>
+                        <th>Temp. (°C)</th>
+                        <th>Hum. (%)</th>
+                        <th>Presión (hPa)</th>
+                        <th>Calidad Aire</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reading in readings %}
+                    <tr>
+                        <td>
+                            <small>{{ reading.fecha_registro.strftime('%d/%m/%Y %H:%M:%S') if reading.fecha_registro else 'N/A' }}</small>
+                        </td>
+                        <td>
+                            {% for sensor in sensors %}
+                                {% if sensor._id == reading.sensor_id %}
+                                    <span class="badge bg-info">{{ sensor.nombre }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td>
+                            <span class="badge {{ 'bg-danger' if reading.temperatura > 30 else 'bg-success' if reading.temperatura > 20 else 'bg-primary' }}">
+                                {{ reading.temperatura }}°C
+                            </span>
+                        </td>
+                        <td>{{ reading.humedad }}%</td>
+                        <td>{{ reading.presion }}</td>
+                        <td>
+                            <span class="badge {{ 'bg-success' if reading.calidad_aire == 'Buena' else 'bg-warning' if reading.calidad_aire == 'Moderada' else 'bg-danger' }}">
+                                {{ reading.calidad_aire }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('view_reading', reading_id=reading._id) }}" 
+                                   class="btn btn-outline-primary" title="Ver">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('update_reading', reading_id=reading._id) }}" 
+                                   class="btn btn-outline-warning" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_reading', reading_id=reading._id) }}" 
+                                      onsubmit="return confirm('¿Eliminar esta lectura?');" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="bi bi-inbox display-4"></i>
+    <h4 class="mt-3">No hay lecturas registradas</h4>
+    <p>Comienza registrando la primera lectura de los sensores.</p>
+    <a href="{{ url_for('create_reading') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Crear Primera Lectura
+    </a>
+</div>
+{% endif %}
+{% endblock %}

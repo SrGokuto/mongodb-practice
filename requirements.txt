@@ -1,0 +1,12 @@
+# Framework Web
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Base de datos MongoDB
+pymongo==4.6.0
+
+# Variables de entorno
+python-dotenv==1.0.0
+
+# Utilidades
+bson==0.5.10

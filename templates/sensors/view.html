@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}{{ sensor.nombre }} - Sistema de Monitoreo Ambiental{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>
+            <i class="bi bi-cpu"></i> {{ sensor.nombre }}
+            {% if sensor.activo %}
+                <span class="badge bg-success">Activo</span>
+            {% else %}
+                <span class="badge bg-secondary">Inactivo</span>
+            {% endif %}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('list_sensors') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Información del Sensor</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th><i class="bi bi-tag"></i> Tipo:</th>
+                        <td><span class="badge bg-info">{{ sensor.tipo }}</span></td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-geo-alt"></i> Ubicación:</th>
+                        <td>{{ sensor.ubicacion }}</td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-globe"></i> Coordenadas:</th>
+                        <td>{{ sensor.latitud }}, {{ sensor.longitud }}</td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-clock"></i> Creado:</th>
+                        <td>{{ sensor.fecha_creacion.strftime('%d/%m/%Y %H:%M:%S') if sensor.fecha_creacion else 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <th><i class="bi bi-arrow-clockwise"></i> Actualizado:</th>
+                        <td>{{ sensor.fecha_actualizacion.strftime('%d/%m/%Y %H:%M:%S') if sensor.fecha_actualizacion else 'N/A' }}</td>
+                    </tr>
+                </table>
+                
+                {% if sensor.descripcion %}
+                <hr>
+                <p class="mb-0">
+                    <strong><i class="bi bi-file-text"></i> Descripción:</strong><br>
+                    {{ sensor.descripcion }}
+                </p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('update_sensor', sensor_id=sensor._id) }}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Editar Sensor
+                    </a>
+                    <form method="POST" action="{{ url_for('delete_sensor', sensor_id=sensor._id) }}" 
+                          onsubmit="return confirm('¿Estás seguro de eliminar este sensor y todas sus lecturas?');">
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="bi bi-trash"></i> Eliminar Sensor
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Últimas Lecturas</h5>
+            </div>
+            <div class="card-body">
+                {% if readings %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Temp.</th>
+                                <th>Hum.</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reading in readings[:5] %}
+                            <tr>
+                                <td>
+                                    <small>{{ reading.fecha_registro.strftime('%d/%m %H:%M') if reading.fecha_registro else 'N/A' }}</small>
+                                </td>
+                                <td>{{ reading.temperatura }}°C</td>
+                                <td>{{ reading.humedad }}%</td>
+                                <td>
+                                    <a href="{{ url_for('view_reading', reading_id=reading._id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-grid">
+                    <a href="{{ url_for('list_readings') }}" class="btn btn-outline-success btn-sm">
+                        Ver todas las lecturas
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-inbox display-4"></i>
+                    <p class="mt-2">No hay lecturas registradas</p>
+                    <a href="{{ url_for('create_reading') }}" class="btn btn-sm btn-success">
+                        <i class="bi bi-plus-circle"></i> Registrar Lectura
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
